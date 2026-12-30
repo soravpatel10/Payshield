@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayShield</title>
+<style>
+  body { font-family: system-ui; background: #0f172a; color: #e2e8f0; display: flex; justify-content: center; padding: 24px; }
+  main { width: 100%; max-width: 420px; background: #1e293b; padding: 28px; border-radius: 16px; }
+  h1 { margin: 0; }
+  label { display: block; margin-top: 14px; font-size: 14px; }
+  input, select, button { width: 100%; box-sizing: border-box; padding: 11px; margin-top: 6px; border-radius: 8px; border: 1px solid #475569; font-size: 16px; }
+  button { background: #2563eb; color: white; border: 0; margin-top: 22px; cursor: pointer; }
+  #out { margin-top: 18px; padding: 16px; border-radius: 10px; text-align: center; font-size: 20px; }
+</style>
+<main>
+  <h1>🛡️ PayShield</h1>
+  <p>Check the fraud risk of a card payment</p>
+  <form id="f">
+    <label>Amount (USD)<input name="amount" type="number" min="1" step="0.01" value="900" required></label>
+    <label>Hour of day (0–23)<input name="hour" type="number" min="0" max="23" value="23" required></label>
+    <label>Distance from home (km)<input name="distance" type="number" min="0" value="80" required></label>
+    <label>Category<select name="category">
+      <option>shopping_net</option><option>shopping_pos</option><option>grocery_pos</option><option>grocery_net</option>
+      <option>misc_net</option><option>misc_pos</option><option>gas_transport</option><option>food_dining</option>
+      <option>entertainment</option><option>health_fitness</option><option>home</option><option>kids_pets</option>
+      <option>personal_care</option><option>travel</option>
+    </select></label>
+    <button>Check payment</button>
+  </form>
+  <div id="out"></div>
+  <p><small>Demo trained on simulated data.</small></p>
+</main>
+<script>
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    out.style.background = "#334155";
+    out.textContent = "Checking...";
+    try {
+      const res = await fetch("/predict?" + new URLSearchParams(new FormData(f)));
+      if (!res.ok) throw new Error();
+      const d = await res.json();
+      out.style.background = d.flagged ? "#b91c1c" : "#15803d";
+      out.textContent = (d.flagged ? "⚠️ Suspicious" : "✅ Looks normal") + " — risk " + d.risk_percent + "%";
+    } catch {
+      out.textContent = "Something went wrong. Try again.";
+    }
+  };
+</script>
