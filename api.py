@@ -11,3 +11,9 @@ def predict(amount: float, hour: int, distance: float, category: str = "grocery_
     row.loc[0, ["amount", "hour", "distance", "cat_" + category]] = [amount, hour, distance, 1]
     risk = float(model.predict_proba(row)[0, 1])
     return {"risk_percent": round(risk * 100, 1), "flagged": risk >= 0.5}
+
+    from fastapi.responses import RedirectResponse
+
+@app.get("/")
+def home():
+    return RedirectResponse("/docs")
