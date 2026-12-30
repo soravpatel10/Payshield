@@ -1,6 +1,7 @@
 import joblib
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 
 model, columns = joblib.load("model.joblib")
 app = FastAPI(title="PayShield")
@@ -11,8 +12,6 @@ def predict(amount: float, hour: int, distance: float, category: str = "grocery_
     row.loc[0, ["amount", "hour", "distance", "cat_" + category]] = [amount, hour, distance, 1]
     risk = float(model.predict_proba(row)[0, 1])
     return {"risk_percent": round(risk * 100, 1), "flagged": risk >= 0.5}
-
-    from fastapi.responses import FileResponse
 
 @app.get("/")
 def home():
